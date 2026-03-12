@@ -5,7 +5,7 @@ const router = createRouter({
   routes: [
     {
       path: "/",
-      redirect: "/login"
+      redirect: "/dashboard"
     },
     {
       path: "/login",
@@ -13,15 +13,50 @@ const router = createRouter({
       component: () => import("@/views/Login.vue")
     },
     {
-      path: "/dashboard",
-      name: "Dashboard",
-      component: () => import("@/views/Dashboard.vue"),
-      meta: { requiresAuth: true }
+      path: "/",
+      component: () => import("@/views/Layout.vue"),
+      meta: { requiresAuth: true },
+      children: [
+        {
+          path: "dashboard",
+          name: "Dashboard",
+          component: () => import("@/views/Dashboard.vue")
+        },
+        {
+          path: "tickets",
+          name: "Tickets",
+          component: () => import("@/views/tickets/Index.vue")
+        },
+        {
+          path: "tickets/create",
+          name: "TicketsCreate",
+          component: () => import("@/views/tickets/Create.vue")
+        },
+        {
+          path: "assets",
+          name: "Assets",
+          component: () => import("@/views/assets/Index.vue")
+        },
+        {
+          path: "assets/create",
+          name: "AssetsCreate",
+          component: () => import("@/views/assets/Create.vue")
+        },
+        {
+          path: "runs",
+          name: "Runs",
+          component: () => import("@/views/runs/Index.vue")
+        },
+        {
+          path: "tickets/:id",
+          name: "TicketDetail",
+          component: () => import("@/views/tickets/Detail.vue")
+       }
+      ]
     }
   ]
 });
 
-// 路由守卫：没登录就跳回登录页
 router.beforeEach((to, _, next) => {
   const token = localStorage.getItem("token");
   if (to.meta.requiresAuth && !token) {
